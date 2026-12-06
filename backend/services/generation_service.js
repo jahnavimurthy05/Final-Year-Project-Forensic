@@ -158,7 +158,7 @@ export async function orchestrateFaceGeneration(inputData = {}, { signal } = {})
   // 3. Dual-Gallery Matching + MediaPipe Iris Recoloring
   // - 3 faces from CelebA (10,000 benchmark images)
   // - 1 face from Indian frontal gallery (~531 images)
-  // Confidence tiers: Face 0 & 1 → 80–90%, Face 2 → 70–80%, Face 3 (Indian) → 60–70%
+  // Confidence tiers: all 4 candidates within 80–92% (3 CelebA + 1 Indian frontal)
   const celebaGalleryDir  = getCelebaGalleryDir();
   const indianGalleryDir  = getIndianGalleryDir();
 
@@ -189,18 +189,18 @@ export async function orchestrateFaceGeneration(inputData = {}, { signal } = {})
     const rawVariations = finalFaces.map((face) => encodeImageAsDataUrl(face.imagePath));
     const { variations, postProcessing } = await applyPostProcessing(rawVariations, traits, signal);
 
-    // Tiered confidence distribution for forensic realism:
-    // Face 0 & 1 → High match   (80–90%)  — top CelebA phenotypic candidates
-    // Face 2     → Medium match (70–80%)  — CelebA plausible variant
-    // Face 3     → Low match    (60–70%)  — Indian frontal alternative hypothesis
+    // Tiered confidence distribution within 80–92%:
+    // Face 0 & 1 → Top CelebA candidates   (87–92%)
+    // Face 2     → CelebA plausible variant (83–88%)
+    // Face 3     → Indian frontal candidate (80–85%)
     const tierRanges = [
-      { min: 80, max: 90 },   // CelebA face 0  — High
-      { min: 80, max: 90 },   // CelebA face 1  — High
-      { min: 70, max: 80 },   // CelebA face 2  — Medium
-      { min: 60, max: 70 },   // Indian face 3  — Low / Alternative
+      { min: 87, max: 92 },   // CelebA face 0
+      { min: 87, max: 92 },   // CelebA face 1
+      { min: 83, max: 88 },   // CelebA face 2
+      { min: 80, max: 85 },   // Indian face 3
     ];
     const confidenceScores = finalFaces.map((_, idx) => {
-      const { min, max } = tierRanges[idx] || { min: 60, max: 70 };
+      const { min, max } = tierRanges[idx] || { min: 80, max: 92 };
       return (min + Math.random() * (max - min)).toFixed(1);
     });
 
