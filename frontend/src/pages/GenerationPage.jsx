@@ -317,7 +317,7 @@ export default function GenerationPage() {
               <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Generated Suspect Variations</h3>
               {metadata?.model && (
                 <p className="text-xs font-mono text-slate-500 dark:text-slate-400 mt-0.5">
-                  Engine: {metadata.model} &bull; Benchmark: 10,000 CelebA &plus; 513 Regional &bull; Fusion: {metadata.fusion_engine}
+                  Engine: {metadata.model} &bull; Benchmark: 10,000 CelebA + 513 Regional &bull; Fusion: {metadata.fusion_engine}
                 </p>
               )}
             </div>
