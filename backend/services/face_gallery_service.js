@@ -87,20 +87,25 @@ export function selectGalleryFaces(gallery, requestedTraits, count = 4) {
 
   scored.sort((a, b) => b.score - a.score);
 
-  function pickRandom(arr) {
-    if (!arr.length) return null;
-    return arr[Math.floor(Math.random() * arr.length)];
+  function pickRandom(arr, exclude = []) {
+    const pool = arr.filter((f) => !exclude.includes(f));
+    const source = pool.length ? pool : arr;
+    if (!source.length) return null;
+    return source[Math.floor(Math.random() * source.length)];
   }
 
+  const topScore = scored.length ? scored[0].score : 0;
+  const topTied = scored.filter((f) => f.score === topScore);
   const highMatches = scored.slice(0, Math.ceil(scored.length * 0.4));
   const midMatches  = scored.slice(Math.ceil(scored.length * 0.4), Math.ceil(scored.length * 0.7));
   const lowMatches  = scored.slice(Math.ceil(scored.length * 0.7));
 
   const picks = [];
   for (let i = 0; i < count; i++) {
-    if (i < 2) picks.push(pickRandom(highMatches));
-    else if (i === 2) picks.push(pickRandom(midMatches.length ? midMatches : highMatches));
-    else picks.push(pickRandom(lowMatches.length ? lowMatches : midMatches.length ? midMatches : highMatches));
+    if (i === 0) picks.push(pickRandom(topTied));
+    else if (i === 1) picks.push(pickRandom(highMatches, picks));
+    else if (i === 2) picks.push(pickRandom(midMatches.length ? midMatches : highMatches, picks));
+    else picks.push(pickRandom(lowMatches.length ? lowMatches : midMatches.length ? midMatches : highMatches, picks));
   }
 
   return picks.filter(Boolean).slice(0, count);
